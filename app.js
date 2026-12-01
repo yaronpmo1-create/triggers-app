@@ -24,12 +24,37 @@ var TP = {
   'trash': '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   'check': '<path d="M5 12l5 5 9-10"/>',
   'down': '<path d="M12 4v12M6 11l6 6 6-6M5 21h14"/>',
-  'up': '<path d="M12 20V8M6 13l6-6 6 6M5 3h14"/>'
+  'up': '<path d="M12 20V8M6 13l6-6 6 6M5 3h14"/>',
+  'pen': '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  'look': '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a3 3 0 0 1 0-6h2"/>',
+  'back': '<path d="M9 5l7 7-7 7"/>',
+  'left': '<path d="M15 5l-7 7 7 7"/>',
+  'vol': '<path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  'info': '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+  'list': '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  'play': '<path d="M8 5l11 7-11 7z"/>',
+  'x': '<path d="M6 6l12 12M18 6L6 18"/>',
+  'heart': '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/>',
+  'phone': '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  'car': '<path d="M5 16v-5l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><path d="M7.5 13h.01M16.5 13h.01"/>',
+  'money': '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+  'food': '<path d="M5 3v8a2 2 0 0 0 2 2v8M9 3v8a2 2 0 0 1-2 2M7 3v6"/><path d="M17 21V3c-2 1-3 4-3 8h3"/>',
+  'bolt': '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  'cloud': '<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>',
+  'star': '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  'brief': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/>',
+  'screen': '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
 };
+/* icons the user can pick for a trigger */
+var ICONS = ['דוא"ל מהעבודה', 'רעש', 'עייפות', 'ויכוח', 'איחור', 'פרסומות', 'heart', 'user', 'users', 'phone', 'car', 'money', 'food', 'bolt', 'cloud', 'star', 'brief', 'screen', 'home', '_'];
+var PICK = ['#5ea2ff', '#c58bff', '#ffd166', '#ff8a65', '#4fd1c5', '#ff8fc8', '#e66a5c', '#35c4a0', '#c6d36b', '#a0aab8'];
 function ic(k, cls) {
   return '<svg class="' + (cls || 'sv') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TP[k] || TP._) + '</svg>';
 }
-function tic(name) { return ic(TP[name] ? name : '_', 'tic').replace('<svg ', '<svg style="color:' + colorOf(name) + '" '); }
+function iconOf(name) { var m = TM[name]; if (m && m.ic && TP[m.ic]) return m.ic; return TP[name] ? name : '_'; }
+function tic(name) { return ic(iconOf(name), 'tic').replace('<svg ', '<svg style="color:' + colorOf(name) + '" '); }
 
 /* ---------- small helpers ---------- */
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -46,6 +71,7 @@ function dayLabel(ts) {
 }
 var FIXED = { 'דוא"ל מהעבודה': '#5ea2ff', 'רעש': '#c58bff', 'עייפות': '#ffd166', 'ויכוח': '#ff8a65', 'איחור': '#4fd1c5', 'פרסומות': '#ff8fc8' };
 function colorOf(name) {
+  if (TM[name] && TM[name].c) return TM[name].c;
   if (FIXED[name]) return FIXED[name];
   var h = 0, i;
   for (i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
@@ -111,10 +137,55 @@ function getMeta(k) { return dbReq('meta', 'readonly', function (s) { return s.g
 /* ---------- state ---------- */
 var E = [];        /* entries: {id, tr, lv, ts, n, help} */
 var T = [];        /* trigger names */
-var S = { order: [0, 2, 1, 3], tab: 0, sel: '', lvl: 5, last: -1, toast: false, detail: false, adding: false, filter: '', open: -1, arm: '', msg: '', err: false, persisted: true };
+var TM = {};       /* per-trigger look: {name: {ic, c}} */
+var SND = { on: true, s: 'pop', vol: 0.7, pitch: 1, vib: true };
+var D = null;      /* open dialog: {k: 'menu'|'ren'|'look'|'del', t: name, err} */
+var S = { order: [0, 2, 1, 3], tab: 0, sub: '', sel: '', lvl: 5, last: -1, toast: false, detail: false, adding: false, filter: '', open: -1, arm: '', msg: '', err: false, persisted: true };
 
 function nextId() { var m = 0; E.forEach(function (x) { if (x.id > m) m = x.id; }); return m + 1; }
-function saveTriggers() { setMeta('triggers', T.slice()); }
+function saveTriggers() { setMeta('triggers', T.slice()); setMeta('tmeta', JSON.parse(JSON.stringify(TM))); }
+function saveSnd() { setMeta('snd', JSON.parse(JSON.stringify(SND))); }
+
+/* ---------- sounds: synthesized with Web Audio, no files ---------- */
+var SOUNDS = [['pop', 'בועה (פופ)'], ['tick', 'טיק עדין'], ['wood', 'נקישת עץ'], ['chime', 'פעמון קטן'], ['drum', 'תוף רך'], ['lv', 'פעמון לפי עוצמה']];
+var AC = null;
+function actx() {
+  try {
+    if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) { return null; }
+  return AC;
+}
+function tone(a, f1, f2, dur, type, vol, t0) {
+  var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (t0 || 0);
+  o.type = type; o.frequency.setValueAtTime(f1, t);
+  if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+function noise(a, dur, vol, hp) {
+  var n = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0), i;
+  for (i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = b; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+}
+function playSound(id, lv) {
+  var a = actx();
+  if (!a) return;
+  var v = SND.vol, p = SND.pitch;
+  try {
+    if (id === 'tick') { noise(a, 0.03, 0.6 * v, 2500 * p); tone(a, 2200 * p, 1800 * p, 0.04, 'sine', 0.25 * v); }
+    else if (id === 'pop') tone(a, 380 * p, 950 * p, 0.09, 'sine', 0.5 * v);
+    else if (id === 'wood') { tone(a, 950 * p, 900 * p, 0.08, 'triangle', 0.55 * v); tone(a, 1400 * p, 1350 * p, 0.05, 'sine', 0.25 * v); }
+    else if (id === 'chime' || id === 'lv') {
+      /* "lv": 1 = high and light, 10 = low and deep */
+      var f = (id === 'lv' ? 1320 * Math.pow(2, -((Math.min(10, Math.max(1, lv || 5)) - 1) / 9) * 1.35) : 1320) * p;
+      tone(a, f, f, 0.9, 'sine', 0.35 * v); tone(a, f * 2.01, f * 2.01, 0.5, 'sine', 0.12 * v);
+    }
+    else if (id === 'drum') { tone(a, 150 * p, 55 * p, 0.25, 'sine', 0.8 * v); noise(a, 0.02, 0.15 * v, 1500); }
+  } catch (e) {}
+}
 function entryById(id) { for (var i = 0; i < E.length; i++) if (E[i].id === id) return E[i]; return null; }
 function sorted() { return E.slice().sort(function (a, b) { return b.ts - a.ts; }); }
 
@@ -226,14 +297,52 @@ function statsH() {
   return h;
 }
 
+/* settings: a grid of groups (like the Jewish app); each group opens its own page */
+var GROUPS = [['tr', 'הטריגרים שלי', 'list'], ['snd', 'צליל ורטט', 'vol'], ['data', 'גיבוי ונתונים', 'down'], ['upd', 'עדכון האפליקציה', 'refresh'], ['about', 'אודות', 'info']];
+function groupName(k) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][0] === k) return GROUPS[i][1]; return ''; }
+function swH(id, on, label, sub) {
+  return '<div class="srow tap" data-sw="' + id + '"><div class="grow"><div class="t">' + label + '</div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div><span class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + label + '"></span></div>';
+}
+function segH(id, opts, cur) {
+  return '<div class="seg">' + opts.map(function (o) { return '<button data-seg="' + id + '" data-v="' + o[0] + '" class="' + (String(cur) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>';
+}
 function settingsH() {
-  var h = updateCardH() + '<div class="card"><h4>הטריגרים שלי</h4>';
+  if (!S.sub) {
+    return '<div class="sgrid">' + GROUPS.map(function (g) { return '<button class="gi" data-sub="' + g[0] + '" title="' + g[1] + '" aria-label="' + g[1] + '">' + ic(g[2], 'sv') + '<span>' + g[1] + '</span></button>'; }).join('') + '</div>';
+  }
+  var h = '<div class="phead"><button class="ibtn" id="sback" title="חזרה להגדרות" aria-label="חזרה להגדרות">' + ic('back') + '</button><h2>' + groupName(S.sub) + '</h2></div>';
+  if (S.sub === 'tr') return h + trSettingsH();
+  if (S.sub === 'snd') return h + sndSettingsH();
+  if (S.sub === 'data') return h + dataSettingsH();
+  if (S.sub === 'upd') return h + updateCardH();
+  return h + '<div class="card"><p class="note" style="margin:0;color:#c5ccd6">כלי להתבוננות עצמית, לא טיפול ולא ייעוץ רפואי. אם קשה לך, כדאי לפנות לאיש מקצוע.</p><p class="note">הנתונים נשמרים רק בטלפון הזה ולא נשלחים לשום מקום.</p></div>';
+}
+function trSettingsH() {
+  var h = '<div class="card">';
+  if (!T.length) h += '<div class="empty" style="padding:8px">עוד אין טריגרים.</div>';
   T.forEach(function (t, k) {
-    h += '<div class="lrow"><span class="ri">' + tic(t) + '</span><span class="sp">' + esc(t) + '</span><button class="ibtn red" data-rm="' + k + '" title="הסרת הטריגר" aria-label="הסרת ' + esc(t) + '">' + ic('trash') + '</button></div>';
+    h += '<div class="lrow"><span class="ri">' + tic(t) + '</span><span class="sp">' + esc(t) + '</span>' +
+      '<button class="ibtn" data-dlg="ren" data-t="' + k + '" title="שינוי שם" aria-label="שינוי השם של ' + esc(t) + '">' + ic('pen') + '</button>' +
+      '<button class="ibtn" data-dlg="look" data-t="' + k + '" title="אייקון וצבע" aria-label="אייקון וצבע של ' + esc(t) + '">' + ic('look') + '</button>' +
+      '<button class="ibtn red" data-dlg="del" data-t="' + k + '" title="מחיקה" aria-label="מחיקת ' + esc(t) + '">' + ic('trash') + '</button></div>';
   });
   h += '<div class="flex" style="margin-top:10px"><input class="in" id="st" placeholder="טריגר חדש" maxlength="30"><button class="ibtn" id="stok" title="הוספה" aria-label="הוספת טריגר">' + ic('check') + '</button></div>';
-  h += '<p class="note">הסרת טריגר לא מוחקת רישומים קיימים שלו.</p></div>';
-  h += '<div class="card"><h4>גיבוי הנתונים</h4>';
+  return h + '<p class="note">גם במסך הבית: לחיצה ארוכה על טריגר פותחת שינוי שם, אייקון וצבע ומחיקה. לחיצה ארוכה והזזת האצבע משנה את הסדר.</p></div>';
+}
+function sndSettingsH() {
+  var h = '<div class="card">' + swH('on', SND.on, 'צליל בלחיצה', 'צליל קצר בכל רישום בכפתור הגדול') + swH('vib', SND.vib, 'רטט בלחיצה', '') + '</div>';
+  h += '<div class="sect">הצליל</div><div class="card' + (SND.on ? '' : ' dim') + '">';
+  SOUNDS.forEach(function (s) {
+    h += '<div class="srow tap" data-snd="' + s[0] + '"><span class="rd' + (SND.s === s[0] ? ' on' : '') + '"></span><div class="grow"><div class="t">' + s[1] + '</div>' +
+      (s[0] === 'lv' ? '<div class="s">צליל גבוה בעוצמה נמוכה, ונמוך ועמוק בעוצמה גבוהה</div>' : '') + '</div>' +
+      '<button class="ibtn" data-play="' + s[0] + '" title="השמעה" aria-label="השמעת ' + s[1] + '">' + ic('play') + '</button></div>';
+  });
+  h += '</div><div class="sect">עוצמת הצליל</div><div class="card"><input type="range" class="rng" id="vol" min="10" max="100" step="5" value="' + Math.round(SND.vol * 100) + '" aria-label="עוצמת הצליל"><div class="lvs" style="margin:2px 0 0"><span>חלש</span><span>חזק</span></div></div>';
+  h += '<div class="sect">גובה הצליל</div>' + segH('pitch', [[0.75, 'נמוך'], [1, 'רגיל'], [1.3, 'גבוה']], SND.pitch);
+  return h + '<p class="note">הצליל מתנגן בעוצמת המדיה של הטלפון, גם כשהטלפון במצב שקט. להשתקה: המתג "צליל בלחיצה" למעלה.</p>';
+}
+function dataSettingsH() {
+  var h = '<div class="card"><h4>גיבוי הנתונים</h4>';
   h += '<button class="act2" id="ex">' + ic('down') + '<span>ייצוא הנתונים לקובץ גיבוי</span></button>';
   h += '<button class="act2" id="im">' + ic('up') + '<span>ייבוא מקובץ גיבוי</span></button>';
   h += '<input type="file" id="fi" accept=".json,application/json" hidden>';
@@ -243,20 +352,128 @@ function settingsH() {
     (S.arm === 'all'
       ? '<button class="act2 red" id="clr">' + ic('trash') + '<span>לחיצה נוספת מוחקת את כל הרישומים</span></button>'
       : '<button class="act2 red" id="clr">' + ic('trash') + '<span>מחיקת כל הרישומים</span></button>') + '</div>';
-  h += '<div class="card"><h4>על האפליקציה</h4><p class="note" style="margin:0;color:#c5ccd6">כלי להתבוננות עצמית, לא טיפול ולא ייעוץ רפואי. אם קשה לך, כדאי לפנות לאיש מקצוע.</p></div>';
   return h;
 }
 
+/* ---------- dialogs: trigger menu, rename, icon and colour, delete ---------- */
+function dlgH() {
+  var t = D.t, h = '<div class="sheet"><div class="grab"></div>';
+  var head = '<div class="dh"><span class="ri">' + tic(t) + '</span><h3>' + esc(t) + '</h3></div>';
+  if (D.k === 'menu') {
+    return h + head +
+      '<button class="opt" data-go="ren">' + ic('pen') + '<span>שינוי שם</span></button>' +
+      '<button class="opt" data-go="look">' + ic('look') + '<span>אייקון וצבע</span></button>' +
+      '<button class="opt red" data-go="del">' + ic('trash') + '<span>מחיקה</span></button>' +
+      '<button class="later" data-close="1">סגירה</button></div>';
+  }
+  if (D.k === 'ren') {
+    var n = E.filter(function (x) { return x.tr === t; }).length;
+    return h + '<h3>שינוי שם</h3><input class="in" id="rn" maxlength="30" value="' + esc(t) + '" aria-label="השם החדש">' +
+      '<div class="msg err" id="rerr">' + esc(D.err || '') + '</div>' +
+      (n ? '<p class="note" style="margin:0 0 10px">גם ' + (n === 1 ? 'הרישום הקודם שלו יעבור' : n + ' הרישומים הקודמים שלו יעברו') + ' לשם החדש.</p>' : '') +
+      '<button class="go" id="rok">' + ic('check', 'sv') + '<span>שמירה</span></button><button class="later" data-close="1">ביטול</button></div>';
+  }
+  if (D.k === 'look') {
+    var cur = iconOf(t), col = colorOf(t);
+    h += head + '<div class="lbl">אייקון</div><div class="icg">';
+    ICONS.forEach(function (k) { h += '<button class="icb' + (cur === k ? ' on' : '') + '" data-ic="' + esc(k) + '" style="color:' + col + '" aria-label="אייקון">' + ic(k, 'tic') + '</button>'; });
+    h += '</div><div class="lbl">צבע</div><div class="clg">';
+    PICK.forEach(function (c) { h += '<button class="clb' + (col === c ? ' on' : '') + '" data-col="' + c + '" style="background:' + c + '" aria-label="צבע"></button>'; });
+    return h + '</div><button class="go" data-close="1" style="margin-top:14px">' + ic('check', 'sv') + '<span>סיום</span></button>' +
+      (TM[t] ? '<button class="later" id="lreset">חזרה לאייקון ולצבע המקוריים</button>' : '') + '</div>';
+  }
+  var cnt = E.filter(function (x) { return x.tr === t; }).length;
+  return h + head + '<p class="ver">למחוק את הטריגר?' + (cnt ? ' ' + (cnt === 1 ? 'יש לו רישום אחד' : 'יש לו ' + cnt + ' רישומים') + ', והם נשמרים ביומן ובנתונים.' : '') + '</p>' +
+    '<button class="go dang" data-delx="0">' + ic('trash', 'sv') + '<span>מחיקת הטריגר' + (cnt ? ' (הרישומים נשמרים)' : '') + '</span></button>' +
+    (cnt ? '<button class="go dang2" data-delx="1">' + ic('trash', 'sv') + '<span>מחיקת הטריגר וגם ' + (cnt === 1 ? 'הרישום שלו' : cnt + ' הרישומים שלו') + '</span></button>' : '') +
+    '<button class="later" data-close="1">ביטול</button></div>';
+}
+function openDlg(k, t) { D = { k: k, t: t, err: '' }; renderDlg(); if (k === 'ren') { var i = document.getElementById('rn'); if (i) { i.focus(); i.select(); } } }
+function closeDlg() { D = null; renderDlg(); }
+function renderDlg() {
+  var el = document.getElementById('dlg');
+  if (!el) return;
+  el.className = 'ov' + (D ? ' show' : '');
+  el.innerHTML = D ? dlgH() : '';
+  if (!D) return;
+  el.onclick = function (e) { if (e.target === el) closeDlg(); };
+  el.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = closeDlg; });
+  el.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { openDlg(b.dataset.go, D.t); }; });
+  var rok = document.getElementById('rok'), rn = document.getElementById('rn');
+  if (rok) rok.onclick = function () { doRename(rn.value); };
+  if (rn) rn.onkeydown = function (e) { if (e.key === 'Enter') doRename(rn.value); };
+  el.querySelectorAll('[data-ic]').forEach(function (b) { b.onclick = function () { setLook(D.t, 'ic', b.dataset.ic); }; });
+  el.querySelectorAll('[data-col]').forEach(function (b) { b.onclick = function () { setLook(D.t, 'c', b.dataset.col); }; });
+  var lr = document.getElementById('lreset');
+  if (lr) lr.onclick = function () { delete TM[D.t]; saveTriggers(); renderDlg(); render(); };
+  el.querySelectorAll('[data-delx]').forEach(function (b) { b.onclick = function () { doDelete(D.t, b.dataset.delx === '1'); }; });
+}
+function setLook(t, key, v) { TM[t] = TM[t] || {}; TM[t][key] = v; saveTriggers(); renderDlg(); render(); }
+function doRename(v) {
+  var old = D.t; v = (v || '').trim();
+  if (!v) { D.err = 'צריך לכתוב שם.'; renderDlg(); return; }
+  if (v === old) { closeDlg(); return; }
+  if (T.indexOf(v) >= 0) { D.err = 'כבר יש טריגר בשם הזה.'; renderDlg(); return; }
+  var i = T.indexOf(old);
+  if (i >= 0) T[i] = v;
+  if (TM[old]) { TM[v] = TM[old]; delete TM[old]; }
+  else if (TP[old] || FIXED[old]) TM[v] = { ic: TP[old] ? old : '_', c: colorOf(old) };  /* keep the look of a built-in trigger */
+  E.forEach(function (x) { if (x.tr === old) { x.tr = v; saveEntry(x); } });
+  if (S.sel === old) { S.sel = v; setMeta('sel', v); }
+  if (S.filter === old) S.filter = v;
+  saveTriggers(); D = null; renderDlg(); render(); showToast('השם שונה ל"' + v + '"');
+}
+var UNDO = null, undoTimer = 0;
+function doDelete(t, withEntries) {
+  var i = T.indexOf(t), gone = withEntries ? E.filter(function (x) { return x.tr === t; }) : [];
+  UNDO = { t: t, i: i, look: TM[t], sel: S.sel === t, gone: gone };
+  if (i >= 0) T.splice(i, 1);
+  delete TM[t];
+  gone.forEach(function (x) { removeEntry(x.id); if (S.last === x.id) { S.last = -1; S.toast = false; S.detail = false; } });
+  if (T.indexOf(S.sel) < 0) { S.sel = T[0] || ''; setMeta('sel', S.sel); }
+  saveTriggers(); D = null; renderDlg(); render();
+  showUndo('"' + t + '" נמחק' + (gone.length ? ' עם ' + (gone.length === 1 ? 'הרישום שלו' : gone.length + ' רישומים') : ''));
+}
+function showUndo(msg) {
+  var u = document.getElementById('undo');
+  if (!u) return;
+  u.innerHTML = '<span>' + esc(msg) + '</span><button id="undob">ביטול</button>';
+  u.classList.add('show');
+  document.getElementById('undob').onclick = function () {
+    var x = UNDO; if (!x) return;
+    if (T.indexOf(x.t) < 0) T.splice(Math.max(0, Math.min(x.i, T.length)), 0, x.t);
+    if (x.look) TM[x.t] = x.look;
+    x.gone.forEach(function (e) { E.push(e); saveEntry(e); });
+    if (x.sel) { S.sel = x.t; setMeta('sel', x.t); }
+    saveTriggers(); UNDO = null; hideUndo(); render(); showToast('הטריגר הוחזר');
+  };
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(function () { UNDO = null; hideUndo(); }, 5000);
+}
+function hideUndo() { var u = document.getElementById('undo'); if (u) u.classList.remove('show'); }
+
 var TABS = [['בית', 'home'], ['יומן', 'book'], ['נתונים', 'chart'], ['הגדרות', 'gear']];
 var noClick = 0;
-function sortable(box, sel, done) {
+/* long press: with onHold, a press that stays still opens a menu, and moving the finger after the press starts a drag */
+function sortable(box, sel, done, onHold) {
   if (!box) return;
-  var drag = null, arr = [], timer = 0, sx = 0, sy = 0, before = '';
+  var drag = null, arr = [], timer = 0, sx = 0, sy = 0, before = '', held = null;
   function items() { return [].slice.call(box.querySelectorAll(sel)); }
   function stop(e) { e.preventDefault(); }
   function apply() { arr.forEach(function (el, i) { el.style.order = i; }); }
+  function startDrag(it) {
+    drag = it; arr = items(); before = arr.map(function (el) { return el.dataset.s || el.dataset.n; }).join('|');
+    apply(); it.classList.add('drag');
+    document.addEventListener('touchmove', stop, { passive: false });
+  }
   function end(commit) {
     clearTimeout(timer); timer = 0;
+    if (held) {
+      var h = held; held = null; h.classList.remove('hold');
+      document.removeEventListener('touchmove', stop, { passive: false });
+      if (commit) { noClick = Date.now(); onHold(h); }
+      return;
+    }
     if (!drag) return;
     var it = drag, changed = arr.map(function (el) { return el.dataset.s || el.dataset.n; }).join('|') !== before;
     drag = null; it.classList.remove('drag');
@@ -270,13 +487,18 @@ function sortable(box, sel, done) {
     sx = e.clientX; sy = e.clientY;
     clearTimeout(timer);
     timer = setTimeout(function () {
-      drag = it; arr = items(); before = arr.map(function (el) { return el.dataset.s || el.dataset.n; }).join('|');
-      apply(); it.classList.add('drag');
-      document.addEventListener('touchmove', stop, { passive: false });
+      timer = 0;
+      if (onHold) { held = it; it.classList.add('hold'); document.addEventListener('touchmove', stop, { passive: false }); }
+      else startDrag(it);
       try { if (navigator.vibrate) navigator.vibrate(14); } catch (x) {}
     }, 420);
   });
+  box.addEventListener('contextmenu', function (e) { if (e.target.closest(sel)) e.preventDefault(); });
   box.addEventListener('pointermove', function (e) {
+    if (held) {
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { var h = held; held = null; h.classList.remove('hold'); document.removeEventListener('touchmove', stop, { passive: false }); startDrag(h); }
+      else return;
+    }
     if (!drag) { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { clearTimeout(timer); timer = 0; } return; }
     var el = document.elementFromPoint(e.clientX, e.clientY), t = el && el.closest(sel);
     if (t && t !== drag && box.contains(t)) {
@@ -297,7 +519,7 @@ function render() {
   bind();
   sortable(document.getElementById('tl'), '.tile[data-s]', function (arr) {
     T = arr.map(function (el) { return el.dataset.s; }); saveTriggers(); render();
-  });
+  }, function (el) { openDlg('menu', el.dataset.s); });
 }
 
 /* ---------- actions ---------- */
@@ -310,7 +532,7 @@ function addTrigger(v) {
 function bind() {
   function q(s, f) { main.querySelectorAll(s).forEach(f); }
   nav.querySelectorAll('[data-n]').forEach(function (b) {
-    b.onclick = function () { if (Date.now() - noClick < 450) return; S.tab = +b.dataset.n; S.open = -1; S.arm = ''; S.msg = ''; S.err = false; render(); main.scrollTop = 0; };
+    b.onclick = function () { if (Date.now() - noClick < 450) return; S.tab = +b.dataset.n; S.sub = ''; S.open = -1; S.arm = ''; S.msg = ''; S.err = false; render(); main.scrollTop = 0; };
   });
   q('[data-s]', function (b) { b.onclick = function () { if (Date.now() - noClick < 450) return; S.sel = b.dataset.s; setMeta('sel', S.sel); render(); }; });
   var ad = main.querySelector('#ad');
@@ -322,7 +544,8 @@ function bind() {
 
   var bg = main.querySelector('#bg');
   if (bg) bg.onclick = function () {
-    try { if (navigator.vibrate) navigator.vibrate(18); } catch (x) {}
+    if (SND.vib) { try { if (navigator.vibrate) navigator.vibrate(18); } catch (x) {} }
+    if (SND.on) playSound(SND.s, S.lvl);
     var e = { id: nextId(), tr: S.sel, lv: S.lvl, ts: Date.now(), n: '', help: '' };
     E.push(e); saveEntry(e); S.last = e.id; S.toast = true; S.detail = false; S.pulse = true; render();
   };
@@ -383,7 +606,16 @@ function bind() {
       removeEntry(id); S.open = -1; S.arm = ''; if (S.last === id) { S.last = -1; S.toast = false; S.detail = false; } render();
     };
   });
-  q('[data-rm]', function (b) { b.onclick = function () { T.splice(+b.dataset.rm, 1); saveTriggers(); if (T.indexOf(S.sel) < 0) S.sel = T[0] || ''; setMeta('sel', S.sel); render(); }; });
+  q('[data-dlg]', function (b) { b.onclick = function () { var t = T[+b.dataset.t]; if (t != null) openDlg(b.dataset.dlg, t); }; });
+  q('[data-sub]', function (b) { b.onclick = function () { S.sub = b.dataset.sub; S.msg = ''; S.err = false; try { history.pushState({ sub: S.sub }, ''); } catch (x) {} render(); main.scrollTop = 0; }; });
+  var sback = main.querySelector('#sback');
+  if (sback) sback.onclick = function () { if (history.state && history.state.sub) history.back(); else { S.sub = ''; render(); } };
+  q('[data-sw]', function (r) { r.onclick = function () { var k = r.dataset.sw; SND[k] = !SND[k]; saveSnd(); render(); }; });
+  q('[data-snd]', function (r) { r.onclick = function (e) { if (e.target.closest('[data-play]')) return; SND.s = r.dataset.snd; saveSnd(); playSound(SND.s, S.lvl); render(); }; });
+  q('[data-play]', function (b) { b.onclick = function () { if (b.dataset.play === 'lv') { playSound('lv', 1); setTimeout(function () { playSound('lv', 5); }, 650); setTimeout(function () { playSound('lv', 10); }, 1300); } else playSound(b.dataset.play, S.lvl); }; });
+  var vol = main.querySelector('#vol');
+  if (vol) { vol.oninput = function () { SND.vol = +vol.value / 100; }; vol.onchange = function () { SND.vol = +vol.value / 100; saveSnd(); playSound(SND.s, S.lvl); }; }
+  q('[data-seg]', function (b) { b.onclick = function () { if (b.dataset.seg === 'pitch') { SND.pitch = +b.dataset.v; saveSnd(); playSound(SND.s, S.lvl); render(); } }; });
   var st = main.querySelector('#st'), stok = main.querySelector('#stok');
   function doAdd2() { addTrigger(st.value); if (!S.sel) S.sel = T[0] || ''; render(); }
   if (stok) stok.onclick = doAdd2;
@@ -413,7 +645,7 @@ function nativeExport(json, name) {
 }
 function exportData() {
   try {
-    var data = { app: 'triggers', version: 1, exported: new Date().toISOString(), triggers: T, entries: E };
+    var data = { app: 'triggers', version: 1, exported: new Date().toISOString(), triggers: T, looks: TM, entries: E };
     var d = new Date();
     var fname = 'triggers-backup-' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '.json';
     if (NATIVE) { nativeExport(JSON.stringify(data), fname); return; }
@@ -442,6 +674,12 @@ function importData(file) {
         E.push(e); saveEntry(e); added++;
       });
       if (Array.isArray(d.triggers)) d.triggers.forEach(function (t) { if (typeof t === 'string') addTrigger(t.slice(0, 30)); });
+      if (d.looks && typeof d.looks === 'object') Object.keys(d.looks).forEach(function (t) {
+        var l = d.looks[t]; if (TM[t] || !l || typeof l !== 'object') return;
+        var o = {}; if (typeof l.ic === 'string' && TP[l.ic]) o.ic = l.ic; if (typeof l.c === 'string' && /^#[0-9a-f]{6}$/i.test(l.c)) o.c = l.c;
+        TM[t] = o;
+      });
+      saveTriggers();
       if (!S.sel) S.sel = T[0] || '';
       S.msg = 'נוספו ' + added + ' רישומים מהקובץ.'; S.err = false; render();
     } catch (e) { note('הקובץ לא תקין, ולא נטען כלום.', true); }
@@ -579,8 +817,10 @@ function startUpdates() {
 function start() {
   dbOpen().then(function () {
     S.persisted = !!db;
-    return Promise.all([dbReq('entries', 'readonly', function (s) { return s.getAll(); }), getMeta('triggers'), getMeta('sel'), getMeta('lvl'), getMeta('order')]);
+    return Promise.all([dbReq('entries', 'readonly', function (s) { return s.getAll(); }), getMeta('triggers'), getMeta('sel'), getMeta('lvl'), getMeta('order'), getMeta('tmeta'), getMeta('snd')]);
   }).then(function (r) {
+    if (r[5] && typeof r[5] === 'object') TM = r[5];
+    if (r[6] && typeof r[6] === 'object') { for (var k in SND) if (k in r[6]) SND[k] = r[6][k]; }
     E = Array.isArray(r[0]) ? r[0] : [];
     T = Array.isArray(r[1]) ? r[1] : DEFAULT_TR.slice();
     if (!Array.isArray(r[1])) saveTriggers();
@@ -591,6 +831,10 @@ function start() {
     render();
     sortable(nav, 'button[data-n]', function (arr) { S.order = arr.map(function (el) { return +el.dataset.n; }); setMeta('order', S.order); render(); });
     startUpdates();
+    window.addEventListener('popstate', function () {
+      if (D) { closeDlg(); return; }
+      if (S.sub) { S.sub = ''; render(); }
+    });
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   });
   if (!NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
