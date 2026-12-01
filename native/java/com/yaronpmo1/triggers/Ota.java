@@ -24,7 +24,7 @@ final class Ota {
     interface Prog { void on(long done, long total); }
 
     /** גרסת הגשר הנייטיב. לשמור זהה ל-NATIVE_API ב-scripts/ota-config.mjs (נבדק בבדיקות). */
-    static final int NATIVE_API = 1;
+    static final int NATIVE_API = 2;
     private static final String CAP_PREFS = "CapWebViewSettings"; // = com.getcapacitor.plugin.WebView.WEBVIEW_PREFS_NAME
     private static final String CAP_PATH = "serverBasePath";
 

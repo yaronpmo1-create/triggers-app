@@ -390,11 +390,28 @@ function dlgH() {
 }
 function openDlg(k, t) { D = { k: k, t: t, err: '' }; renderDlg(); if (k === 'ren') { var i = document.getElementById('rn'); if (i) { i.focus(); i.select(); } } }
 function closeDlg() { D = null; renderDlg(); }
+/* phone back button: every screen, page and open window is a history step, so back returns to the previous one */
+function hs() { return history.state || {}; }
+function navState() { return { tab: S.tab, sub: S.sub }; }
+function goScreen(tab, sub) {
+  if (tab === S.tab && sub === S.sub) return;
+  S.tab = tab; S.sub = sub; S.open = -1; S.arm = ''; S.msg = ''; S.err = false;
+  try { history.pushState(navState(), ''); } catch (x) {}
+  render(); main.scrollTop = 0;
+}
+function syncOverlay(key, open) {
+  try {
+    var st = hs();
+    if (open && !st[key]) { var n = navState(); n[key] = 1; if (st.dlg && key !== 'dlg') n.dlg = 1; history.pushState(n, ''); }
+    else if (!open && st[key]) history.back();
+  } catch (x) {}
+}
 function renderDlg() {
   var el = document.getElementById('dlg');
   if (!el) return;
   el.className = 'ov' + (D ? ' show' : '');
   el.innerHTML = D ? dlgH() : '';
+  syncOverlay('dlg', !!D);
   if (!D) return;
   el.onclick = function (e) { if (e.target === el) closeDlg(); };
   el.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = closeDlg; });
@@ -421,7 +438,7 @@ function doRename(v) {
   E.forEach(function (x) { if (x.tr === old) { x.tr = v; saveEntry(x); } });
   if (S.sel === old) { S.sel = v; setMeta('sel', v); }
   if (S.filter === old) S.filter = v;
-  saveTriggers(); D = null; renderDlg(); render(); showToast('השם שונה ל"' + v + '"');
+  saveTriggers(); closeDlg(); render(); showToast('השם שונה ל"' + v + '"');
 }
 var UNDO = null, undoTimer = 0;
 function doDelete(t, withEntries) {
@@ -431,7 +448,7 @@ function doDelete(t, withEntries) {
   delete TM[t];
   gone.forEach(function (x) { removeEntry(x.id); if (S.last === x.id) { S.last = -1; S.toast = false; S.detail = false; } });
   if (T.indexOf(S.sel) < 0) { S.sel = T[0] || ''; setMeta('sel', S.sel); }
-  saveTriggers(); D = null; renderDlg(); render();
+  saveTriggers(); closeDlg(); render();
   showUndo('"' + t + '" נמחק' + (gone.length ? ' עם ' + (gone.length === 1 ? 'הרישום שלו' : gone.length + ' רישומים') : ''));
 }
 function showUndo(msg) {
@@ -532,7 +549,7 @@ function addTrigger(v) {
 function bind() {
   function q(s, f) { main.querySelectorAll(s).forEach(f); }
   nav.querySelectorAll('[data-n]').forEach(function (b) {
-    b.onclick = function () { if (Date.now() - noClick < 450) return; S.tab = +b.dataset.n; S.sub = ''; S.open = -1; S.arm = ''; S.msg = ''; S.err = false; render(); main.scrollTop = 0; };
+    b.onclick = function () { if (Date.now() - noClick < 450) return; goScreen(+b.dataset.n, ''); };
   });
   q('[data-s]', function (b) { b.onclick = function () { if (Date.now() - noClick < 450) return; S.sel = b.dataset.s; setMeta('sel', S.sel); render(); }; });
   var ad = main.querySelector('#ad');
@@ -607,9 +624,9 @@ function bind() {
     };
   });
   q('[data-dlg]', function (b) { b.onclick = function () { var t = T[+b.dataset.t]; if (t != null) openDlg(b.dataset.dlg, t); }; });
-  q('[data-sub]', function (b) { b.onclick = function () { S.sub = b.dataset.sub; S.msg = ''; S.err = false; try { history.pushState({ sub: S.sub }, ''); } catch (x) {} render(); main.scrollTop = 0; }; });
+  q('[data-sub]', function (b) { b.onclick = function () { goScreen(S.tab, b.dataset.sub); }; });
   var sback = main.querySelector('#sback');
-  if (sback) sback.onclick = function () { if (history.state && history.state.sub) history.back(); else { S.sub = ''; render(); } };
+  if (sback) sback.onclick = function () { if (hs().sub) history.back(); else goScreen(S.tab, ''); };
   q('[data-sw]', function (r) { r.onclick = function () { var k = r.dataset.sw; SND[k] = !SND[k]; saveSnd(); render(); }; });
   q('[data-snd]', function (r) { r.onclick = function (e) { if (e.target.closest('[data-play]')) return; SND.s = r.dataset.snd; saveSnd(); playSound(SND.s, S.lvl); render(); }; });
   q('[data-play]', function (b) { b.onclick = function () { if (b.dataset.play === 'lv') { playSound('lv', 1); setTimeout(function () { playSound('lv', 5); }, 650); setTimeout(function () { playSound('lv', 10); }, 1300); } else playSound(b.dataset.play, S.lvl); }; });
@@ -734,6 +751,7 @@ function renderSheet() {
   if (!sh) return;
   sh.className = 'ov' + (U.sheet ? ' show' : '');
   sh.innerHTML = U.sheet ? sheetH() : '';
+  syncOverlay('sheet', !!U.sheet);
   var go = document.getElementById('sgo'), later = document.getElementById('slater'), ok = document.getElementById('sok');
   if (go) go.onclick = applyUpdate;
   if (later) later.onclick = function () { U.sheet = false; U.state = 'idle'; renderSheet(); };
@@ -831,9 +849,17 @@ function start() {
     render();
     sortable(nav, 'button[data-n]', function (arr) { S.order = arr.map(function (el) { return +el.dataset.n; }); setMeta('order', S.order); render(); });
     startUpdates();
+    try { history.replaceState(navState(), ''); } catch (x) {}
     window.addEventListener('popstate', function () {
-      if (D) { closeDlg(); return; }
-      if (S.sub) { S.sub = ''; render(); }
+      var st = hs();
+      if (D && !st.dlg) { D = null; renderDlg(); }
+      if (U.sheet && !st.sheet) {
+        if (U.state === 'down' || U.state === 'wait') { syncOverlay('sheet', true); return; }  /* an update in progress stays on screen */
+        U.sheet = false; U.state = 'idle'; renderSheet();
+      }
+      if (typeof st.tab === 'number' && (st.tab !== S.tab || (st.sub || '') !== S.sub)) {
+        S.tab = st.tab; S.sub = st.sub || ''; S.open = -1; S.arm = ''; S.msg = ''; S.err = false; render(); main.scrollTop = 0;
+      }
     });
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   });
